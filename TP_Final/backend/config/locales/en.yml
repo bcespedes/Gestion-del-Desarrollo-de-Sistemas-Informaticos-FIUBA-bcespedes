@@ -1,0 +1,76 @@
+en:
+  hello: "Hello world"
+  cargo_offer_mailer:
+    notify_carrier:
+      subject: "New cargo offer received — Truckr®"
+    notify_shipper_offer_accepted:
+      subject: "Your cargo offer was accepted — Truckr®"
+    notify_shipper_offer_rejected:
+      subject: "Cargo offer update — Truckr®"
+  errors:
+    unauthorized: "Authentication required"
+    invalid_credentials: "Invalid email or password"
+    forbidden: "Access denied"
+    not_found: "Resource not found"
+    carrier_role_required: "Carrier role required"
+    shipper_role_required: "Shipper role required"
+    rate_limited: "Too many attempts. Try again in 15 minutes."
+    payments:
+      unauthorized: "Only the shipper that owns this shipment can pay for it"
+      already_paid: "This shipment has already been paid"
+      shipment_not_accepted: "This shipment is not in an accepted state and cannot be paid"
+      generic: "We could not process the payment. Please try again."
+    reviews:
+      create:
+        unauthorized: "Only the carrier assigned to this shipment can review the shipper"
+        shipment_not_delivered: "A review can only be left once the shipment has been delivered"
+        already_reviewed: "You have already reviewed this shipment"
+      shipper:
+        average_rating: "Average rating"
+        count: "%{count} reviews"
+        empty: "This shipper has no reviews yet"
+    shipments:
+      shipment_not_accepted: "This shipment is not in accepted state"
+      shipment_not_paid: "This shipment has not been paid yet"
+      shipment_not_in_transit: "This shipment is not in transit"
+      transition_not_allowed: "This shipment transition is not allowed"
+      generic: "We could not update the shipment. Please try again."
+    payouts:
+      no_escrowed_payment: "Cannot create payout: no escrowed payment found for this shipment"
+      already_paid: "A payout already exists for this shipment"
+      shipment_not_delivered: "A payout can only be created for a delivered shipment"
+      generic: "We could not process the payout. Please try again."
+    messages:
+      password_complexity:
+        upper: "must contain at least one uppercase letter"
+        lower: "must contain at least one lowercase letter"
+        digit: "must contain at least one digit"
+  activerecord:
+    errors:
+      models:
+        transport_window:
+          attributes:
+            base:
+              open_destination_partial: "destination fields must all be set or all blank"
+        cargo_offer:
+          attributes:
+            estimated_km:
+              must_be_positive: "must be greater than 0"
+            pickup_window:
+              out_of_window_range: "the cargo's pickup window does not overlap the transport window's availability"
+            transport_window:
+              already_taken: "the transport window already has a pending or accepted offer"
+              not_open: "the transport window is not open"
+            weight_kg:
+              exceeds_vehicle_capacity: "exceeds the vehicle's load capacity"
+            volume_cm3:
+              exceeds_vehicle_capacity: "exceeds the vehicle's volume capacity"
+        vehicle:
+          attributes:
+            plate:
+              immutable: "plate cannot be changed after creation"
+            base:
+              has_active_windows: "vehicle has active transport windows and cannot be discarded"
+              has_pending_commitments: "vehicle has pending commitments (offers or in-progress shipments) and cannot be discarded"
+              has_active_shipments: "vehicle has shipments in progress and cannot be discarded"
+              vehicle_must_be_kept_when_active: "cannot be active when its vehicle has been discarded"

@@ -1,0 +1,943 @@
+/* Carrier Dashboard v2 — light, paper-warm, honey-saffron is the Carrier
+   voice (as-built canon: Shipper = sky, Carrier = saffron; see
+   docs/features/carrier-dashboard-v2.prd.md). Coral is reserved for the one
+   urgent category: offers about to expire. Flat at rest; soft shadow + 1px
+   lift only on hover/focus of interactive cards. Pill radius reserved for
+   chips/badges/buttons; containers square.
+   Every selector is scoped under `.dashPage--carrier` so this sheet can
+   coexist with shipperDashboard.css in the same SPA bundle. */
+
+.dashPage--carrier {
+    padding-block: var(--space-6) var(--space-8);
+}
+
+/* The board needs room for 5 columns without clipping: this page runs on a
+   wider container than the marketing default (1120px). Capped at 1600px so
+   ultra-wide monitors don't stretch rows into unreadable strips. */
+.dashPage--carrier .container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    width: min(1600px, calc(100% - 2 * var(--space-5)));
+}
+
+/* Richer amber for small accents — raw saffron is too faint on white. */
+.dashPage--carrier {
+    --carrier-accent: color-mix(in oklab, var(--brand-secondary) 55%, var(--chip-ink-warning));
+}
+
+/* ─── Section scaffolding ─────────────────────────────────────────────── */
+.dashPage--carrier .dashSection__title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
+/* ─── Greeting ────────────────────────────────────────────────────────── */
+.dashPage--carrier .dashGreeting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.dashPage--carrier .dashGreeting__text {
+    min-width: 0;
+}
+
+.dashPage--carrier .dashGreeting__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashGreeting__lead {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-base);
+    color: var(--ink-2);
+}
+
+.dashPage--carrier .dashGreeting__cta {
+    flex-shrink: 0;
+}
+
+/* ─── Stats strip (quiet supply posture — status, never a to-do) ──────── */
+.dashPage--carrier .dashStats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.dashPage--carrier .dashStats__item {
+    display: inline-flex;
+}
+
+.dashPage--carrier .dashStats__link,
+.dashPage--carrier .dashStats__item--static {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition:
+        background-color 0.2s var(--ease-out),
+        border-color 0.2s var(--ease-out),
+        color 0.2s var(--ease-out);
+}
+
+.dashPage--carrier .dashStats__link svg,
+.dashPage--carrier .dashStats__item--static svg {
+    color: var(--carrier-accent);
+}
+
+.dashPage--carrier .dashStats__link:hover,
+.dashPage--carrier .dashStats__link:focus-visible {
+    background: var(--tint-cream);
+    border-color: var(--border-cream);
+    color: var(--chip-ink-warning);
+}
+
+.dashPage--carrier .dashStats__link:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--chip-ink-warning) 70%, transparent);
+    outline-offset: 2px;
+}
+
+/* ─── Attention panel ─────────────────────────────────────────────────── */
+.dashPage--carrier .dashAttention {
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.dashPage--carrier .dashAlerts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* The lift lives on the row (its background + border), never on the inner
+   link: a link-level transform inside a sibling-stretched row casts its
+   shadow mid-card. */
+.dashPage--carrier .dashAlert {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    transition:
+        transform 0.2s var(--ease-out),
+        box-shadow 0.2s var(--ease-out);
+}
+
+.dashPage--carrier .dashAlert:hover,
+.dashPage--carrier .dashAlert:has(.dashAlert__link:focus-visible) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Desktop: all alerts share one row; hints wrap instead of the row. The
+   1200px switch matches the board's fixed-5-column breakpoint. */
+@media (min-width: 1200px) {
+    .dashPage--carrier .dashAlerts {
+        flex-wrap: nowrap;
+    }
+
+    .dashPage--carrier .dashAlert {
+        flex: 1 1 0;
+    }
+}
+
+/* Inbound offers are the carrier's lifeblood — the saffron-strongest row. */
+.dashPage--carrier .dashAlert--offers {
+    background: var(--tint-cream);
+    border-color: var(--border-cream);
+}
+
+.dashPage--carrier .dashAlert--start {
+    background: color-mix(in oklab, var(--brand-secondary) 10%, var(--surface));
+    border-color: color-mix(in oklab, var(--brand-secondary) 32%, var(--border));
+}
+
+/* Active motion keeps its semantic sky regardless of the page voice. */
+.dashPage--carrier .dashAlert--deliver {
+    background: color-mix(in oklab, var(--brand-primary) 12%, var(--surface));
+    border-color: color-mix(in oklab, var(--brand-primary) 32%, var(--border));
+}
+
+.dashPage--carrier .dashAlert--review {
+    background: color-mix(in oklab, var(--brand-secondary) 16%, var(--surface));
+    border-color: color-mix(in oklab, var(--brand-secondary) 36%, var(--border));
+}
+
+/* The expiring row is the only coral surface — asymmetric emphasis. */
+.dashPage--carrier .dashAlert--expiring {
+    background: color-mix(in oklab, var(--brand-error) 10%, var(--surface));
+    border-color: color-mix(in oklab, var(--brand-error) 40%, var(--border));
+}
+
+.dashPage--carrier .dashAlert__link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 44px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--space-4);
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--radius-md);
+}
+
+.dashPage--carrier .dashAlert__link:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--chip-ink-warning) 70%, transparent);
+    outline-offset: 2px;
+}
+
+.dashPage--carrier .dashAlert__count {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.dashPage--carrier .dashAlert--expiring .dashAlert__count {
+    color: var(--chip-ink-error);
+}
+
+.dashPage--carrier .dashAlert__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dashPage--carrier .dashAlert__label {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashAlert__hint {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    /* Keeps each alert card compact when arranged side by side. */
+    max-width: 38ch;
+}
+
+.dashPage--carrier .dashAlert__action {
+    flex-shrink: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--chip-ink-warning);
+    background: var(--brand-secondary);
+}
+
+.dashPage--carrier .dashAlert--expiring .dashAlert__action {
+    background: var(--brand-error);
+    color: var(--ink-on-sky);
+}
+
+.dashPage--carrier .dashAlert--start .dashAlert__action,
+.dashPage--carrier .dashAlert--deliver .dashAlert__action,
+.dashPage--carrier .dashAlert--review .dashAlert__action {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border-2);
+}
+
+/* Narrow viewports: the fixed third column starves the hint text into a
+   one-word-per-line ribbon — drop the action pill under the body instead. */
+@media (max-width: 520px) {
+    .dashPage--carrier .dashAlert__link {
+        grid-template-columns: auto 1fr;
+    }
+
+    .dashPage--carrier .dashAlert__action {
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+
+.dashPage--carrier .dashAlert__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* All-clear calm state */
+.dashPage--carrier .dashAllClear {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--tint-cream);
+    border: 1px solid var(--border-cream);
+    border-radius: var(--radius-md);
+}
+
+.dashPage--carrier .dashAllClear__mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    background: var(--brand-secondary);
+    color: var(--chip-ink-warning);
+    font-size: var(--text-lg);
+    font-weight: 800;
+}
+
+.dashPage--carrier .dashAllClear__title {
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashAllClear__lead {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+}
+
+/* ─── Board ───────────────────────────────────────────────────────────── */
+.dashPage--carrier .dashBoard {
+    min-width: 0;
+}
+
+.dashPage--carrier .dashBoard__track {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--space-2);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 1fr);
+    gap: var(--space-4);
+    min-width: 0;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+/* Desktop: the wide container fits all 5 stages side by side — switch from
+   the swipe track to a fixed 5-column grid so nothing clips or scrolls. */
+@media (min-width: 1200px) {
+    .dashPage--carrier .dashBoard__track {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        padding-bottom: 0;
+        overflow-x: visible;
+        scroll-snap-type: none;
+    }
+}
+
+.dashPage--carrier .dashColumn {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.dashPage--carrier .dashColumn__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+}
+
+.dashPage--carrier .dashColumn__title {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashColumn__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+/* Stage identity: a calm top accent band per column, full-width (not a
+   side-stripe). Saffron carries the inbound stages, sky keeps its semantic
+   meaning for motion, warning amber marks money owed, success closes. */
+.dashPage--carrier .stage--offers .dashColumn__head {
+    background: var(--tint-cream);
+}
+
+.dashPage--carrier .stage--offers .dashColumn__count {
+    color: var(--chip-ink-warning);
+    border-color: var(--border-cream);
+}
+
+.dashPage--carrier .stage--start .dashColumn__head {
+    background: color-mix(in oklab, var(--brand-secondary) 10%, var(--surface));
+}
+
+.dashPage--carrier .stage--transit .dashColumn__head {
+    background: color-mix(in oklab, var(--brand-primary) 16%, var(--surface));
+}
+
+.dashPage--carrier .stage--collect .dashColumn__head {
+    background: color-mix(in oklab, var(--brand-warning) 20%, var(--surface));
+}
+
+.dashPage--carrier .stage--paid .dashColumn__head {
+    background: color-mix(in oklab, var(--brand-success) 16%, var(--surface));
+}
+
+.dashPage--carrier .dashColumn__cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.dashPage--carrier .dashColumn__empty {
+    margin: 0;
+    padding: var(--space-4) var(--space-2);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+}
+
+/* Quiet drill-down at a column's foot (Pagadas → payouts history). */
+.dashPage--carrier .dashColumn__drill {
+    align-self: center;
+    margin-top: auto;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+
+.dashPage--carrier .dashColumn__drill:hover,
+.dashPage--carrier .dashColumn__drill:focus-visible {
+    color: var(--chip-ink-warning);
+    background: var(--tint-cream);
+}
+
+.dashPage--carrier .dashColumn__drill:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--chip-ink-warning) 70%, transparent);
+    outline-offset: 2px;
+}
+
+/* ─── Board card (job tile) ───────────────────────────────────────────── */
+.dashPage--carrier .dashCard {
+    margin: 0;
+}
+
+.dashPage--carrier .dashCard__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3);
+    text-decoration: none;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition:
+        transform 0.2s var(--ease-out),
+        box-shadow 0.2s var(--ease-out),
+        border-color 0.2s var(--ease-out);
+}
+
+.dashPage--carrier .dashCard__link:hover,
+.dashPage--carrier .dashCard__link:focus-visible {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-2);
+}
+
+.dashPage--carrier .dashCard__link:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--chip-ink-warning) 70%, transparent);
+    outline-offset: 2px;
+}
+
+.dashPage--carrier .dashCard__route {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashCard__arrow {
+    color: var(--carrier-accent);
+    font-weight: 800;
+}
+
+.dashPage--carrier .dashCard__place {
+    min-width: 0;
+}
+
+.dashPage--carrier .dashCard__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+
+.dashPage--carrier .dashCard__price {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+/* Offer-card extras: cargo vitals, counterparty + rating, expiry countdown,
+   inline respond actions. The expiring tile is the coral moment. */
+.dashPage--carrier .dashCard__vitals {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+}
+
+.dashPage--carrier .dashCard__shipper {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-sm);
+}
+
+.dashPage--carrier .dashCard__shipperName {
+    font-weight: 600;
+    color: var(--ink);
+    min-width: 0;
+}
+
+.dashPage--carrier .dashCard__rating {
+    font-weight: 700;
+    color: var(--chip-ink-warning);
+    font-variant-numeric: tabular-nums;
+}
+
+.dashPage--carrier .dashCard__ratingEmpty {
+    color: var(--ink-3);
+}
+
+.dashPage--carrier .dashCard__expiry {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+}
+
+.dashPage--carrier .dashCard__expiry.is-urgent {
+    color: var(--chip-ink-error);
+    font-weight: 700;
+}
+
+.dashPage--carrier .dashCard--offer.is-expiring .dashCard__link {
+    background: color-mix(in oklab, var(--brand-error) 6%, var(--surface));
+    border-color: color-mix(in oklab, var(--brand-error) 40%, var(--border));
+}
+
+.dashPage--carrier .dashCard__actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.dashPage--carrier .dashCard__actions > * {
+    flex: 1 1 0;
+}
+
+/* ─── Badges (interactive-shaped chips → pill) ────────────────────────── */
+.dashPage--carrier .dashBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.dashPage--carrier .dashBadge.is-neutral {
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+}
+
+.dashPage--carrier .dashBadge.is-new {
+    color: var(--chip-ink-warning);
+    background: var(--tint-cream);
+    border: 1px solid var(--border-cream);
+}
+
+.dashPage--carrier .dashBadge.is-active {
+    color: var(--chip-ink-primary);
+    background: var(--tint-sky);
+    border: 1px solid var(--border-sky);
+}
+
+.dashPage--carrier .dashBadge.is-collect {
+    color: var(--chip-ink-warning);
+    background: color-mix(in oklab, var(--brand-warning) 22%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--brand-warning) 44%, var(--border));
+}
+
+.dashPage--carrier .dashBadge.is-urgent {
+    color: var(--chip-ink-error);
+    background: color-mix(in oklab, var(--brand-error) 12%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--brand-error) 40%, var(--border));
+}
+
+.dashPage--carrier .dashBadge.is-done {
+    color: var(--chip-ink-success);
+    background: color-mix(in oklab, var(--brand-success) 14%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--brand-success) 36%, var(--border));
+}
+
+.dashPage--carrier .dashBadge.is-review {
+    color: var(--chip-ink-warning);
+    background: color-mix(in oklab, var(--brand-secondary) 16%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--brand-secondary) 36%, var(--border));
+}
+
+/* ─── Activity feed ───────────────────────────────────────────────────── */
+.dashPage--carrier .dashFeed {
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.dashPage--carrier .dashFeed__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2) var(--space-4);
+}
+
+@media (min-width: 720px) {
+    .dashPage--carrier .dashFeed__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1200px) {
+    .dashPage--carrier .dashFeed__list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.dashPage--carrier .dashFeed__item {
+    position: relative;
+}
+
+.dashPage--carrier .dashFeed__link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--radius-md);
+    transition: background-color 0.2s var(--ease-out);
+}
+
+.dashPage--carrier .dashFeed__link:hover,
+.dashPage--carrier .dashFeed__link:focus-visible {
+    background: var(--surface-2);
+}
+
+.dashPage--carrier .dashFeed__link:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--chip-ink-warning) 70%, transparent);
+    outline-offset: 2px;
+}
+
+/* 40px semantic-tinted icon tile: large enough to recognize the event kind
+   at a glance. Money = success, counterparty news = saffron, resolution =
+   sky / neutral. */
+.dashPage--carrier .dashFeed__glyph {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+}
+
+.dashPage--carrier .dashFeed__glyph.kind--payout_paid {
+    color: var(--chip-ink-success);
+    background: color-mix(in oklab, var(--brand-success) 14%, var(--surface));
+    border-color: color-mix(in oklab, var(--brand-success) 36%, var(--border));
+}
+
+.dashPage--carrier .dashFeed__glyph.kind--review_received,
+.dashPage--carrier .dashFeed__glyph.kind--offer_received {
+    color: var(--chip-ink-warning);
+    background: var(--tint-cream);
+    border-color: var(--border-cream);
+}
+
+.dashPage--carrier .dashFeed__glyph.kind--offer_accepted {
+    color: var(--chip-ink-primary);
+    background: var(--tint-sky);
+    border-color: var(--border-sky);
+}
+
+.dashPage--carrier .dashFeed__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dashPage--carrier .dashFeed__desc {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashFeed__detail {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    min-width: 0;
+}
+
+.dashPage--carrier .dashFeed__route {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.dashPage--carrier .dashFeed__routeArrow {
+    color: var(--carrier-accent);
+    font-weight: 700;
+}
+
+/* CSS-only "·" divider — only when a timestamp follows the route. Attached
+   to the route (not the time) so a wrapped timestamp never starts its line
+   with a dangling dot. */
+.dashPage--carrier .dashFeed__route:not(:last-child)::after {
+    content: "·";
+    margin-left: var(--space-1);
+    color: var(--ink-3);
+}
+
+.dashPage--carrier .dashFeed__amount {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--chip-ink-warning);
+}
+
+.dashPage--carrier .dashFeed__time {
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+}
+
+.dashPage--carrier .dashFeed__pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+}
+
+.dashPage--carrier .dashFeed__pagerRange {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.dashPage--carrier .dashFeed__empty {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+}
+
+/* ─── Onboarding ladder (no vehicle → no window → waiting) ────────────── */
+.dashPage--carrier .dashOnboarding {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-7) var(--space-6);
+    background: var(--tint-cream);
+    border: 1px solid var(--border-cream);
+    border-radius: var(--radius-lg);
+}
+
+.dashPage--carrier .dashOnboarding__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashOnboarding__lead {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--ink-2);
+}
+
+/* ─── Error + loading ─────────────────────────────────────────────────── */
+.dashPage--carrier .dashErrorPanel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: color-mix(in oklab, var(--brand-error) 8%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--brand-error) 36%, var(--border));
+    border-radius: var(--radius-lg);
+    color: var(--ink);
+}
+
+.dashPage--carrier .dashLoading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.dashPage--carrier .dashSkeleton {
+    border-radius: var(--radius-lg);
+    background: linear-gradient(
+        100deg,
+        var(--surface-2) 30%,
+        color-mix(in oklab, var(--surface-2) 60%, var(--surface)) 50%,
+        var(--surface-2) 70%
+    );
+    background-size: 200% 100%;
+    animation: carrierDashShimmer 1.4s var(--ease-out) infinite;
+}
+
+.dashPage--carrier .dashSkeleton--greeting {
+    height: 72px;
+}
+
+.dashPage--carrier .dashSkeleton--panel {
+    height: 140px;
+    width: min(760px, 100%);
+}
+
+.dashPage--carrier .dashSkeleton--board {
+    height: 320px;
+}
+
+@keyframes carrierDashShimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* Reduced-motion users get a static skeleton — no perpetual shimmer loop.
+   WCAG 2.3.3 (Animation from Interactions) / vestibular safety. */
+@media (prefers-reduced-motion: reduce) {
+    .dashPage--carrier .dashSkeleton {
+        animation: none;
+        background-position: 0 0;
+    }
+}
+
+/* ─── Staggered entry (reduced-motion-safe) ───────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+    .dashPage--carrier .dashColumn,
+    .dashPage--carrier .dashFeed__item,
+    .dashPage--carrier .dashAlert {
+        animation: carrierDashRise 0.4s var(--ease-out) both;
+    }
+
+    .dashPage--carrier .dashBoard__track .dashColumn:nth-child(1) { animation-delay: 0.02s; }
+    .dashPage--carrier .dashBoard__track .dashColumn:nth-child(2) { animation-delay: 0.06s; }
+    .dashPage--carrier .dashBoard__track .dashColumn:nth-child(3) { animation-delay: 0.10s; }
+    .dashPage--carrier .dashBoard__track .dashColumn:nth-child(4) { animation-delay: 0.14s; }
+    .dashPage--carrier .dashBoard__track .dashColumn:nth-child(5) { animation-delay: 0.18s; }
+
+    .dashPage--carrier .dashFeed__item:nth-child(1) { animation-delay: 0.02s; }
+    .dashPage--carrier .dashFeed__item:nth-child(2) { animation-delay: 0.05s; }
+    .dashPage--carrier .dashFeed__item:nth-child(3) { animation-delay: 0.08s; }
+    .dashPage--carrier .dashFeed__item:nth-child(4) { animation-delay: 0.11s; }
+    .dashPage--carrier .dashFeed__item:nth-child(n+5) { animation-delay: 0.14s; }
+}
+
+@keyframes carrierDashRise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

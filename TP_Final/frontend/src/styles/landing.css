@@ -1,0 +1,1064 @@
+/* Landing page styles. Editorial-typographic, light, two-voice committed palette.
+   Motion: one orchestrated entrance (hero) + scroll-triggered reveals per section. */
+
+/* ---------- Motion tokens ---------- */
+
+.page {
+  --motion-entry: 620ms;
+  --motion-stagger: 140ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quint */
+  --motion-ease-soft: cubic-bezier(0.16, 1, 0.3, 1); /* ease-out-expo (matches button) */
+}
+
+/* ---------- Hero load choreography (pure CSS, on mount) ---------- */
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-wash {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero::before {
+  animation: hero-wash 1100ms var(--motion-ease) both;
+}
+
+.hero > .container > * {
+  animation: hero-rise var(--motion-entry) var(--motion-ease) both;
+}
+
+.hero .kicker {
+  animation-delay: 80ms;
+}
+
+.hero .headline {
+  animation-delay: 200ms;
+}
+
+.hero .subhead {
+  animation-delay: 360ms;
+}
+
+.hero .ctaRow {
+  animation-delay: 500ms;
+}
+
+.hero .proofRow {
+  animation-delay: 680ms;
+}
+
+/* ---------- Scroll reveal contract (JS toggles data-revealed) ---------- */
+
+[data-reveal-armed] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity var(--motion-entry) var(--motion-ease),
+    transform var(--motion-entry) var(--motion-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal-armed][data-revealed] {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Audience cards reveal as gentle shifts — the asymmetric pair gets
+   different start vectors so the staggered entrance reads as two voices
+   converging, not a copy-paste fade. */
+.audienceCard--shipper[data-reveal-armed] {
+  transform: translate3d(-14px, 22px, 0);
+}
+
+.audienceCard--carrier[data-reveal-armed] {
+  transform: translate3d(14px, 22px, 0);
+}
+
+.audienceCard[data-reveal-armed][data-revealed] {
+  transform: none;
+}
+
+/* Step numerals get a small extra lift so the digit feels like it's
+   being stamped into place. */
+.stepItem[data-reveal-armed] .stepNumber {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity calc(var(--motion-entry) + 120ms) var(--motion-ease),
+    transform calc(var(--motion-entry) + 120ms) var(--motion-ease);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 80ms);
+}
+
+.stepItem[data-reveal-armed][data-revealed] .stepNumber {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion: collapse the entrance to a static reveal. The global
+   `prefers-reduced-motion` rule already kills transition-duration; we
+   strip the initial translate so users don't see the start state. */
+@media (prefers-reduced-motion: reduce) {
+  .hero::before,
+  .hero > .container > * {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-reveal-armed],
+  [data-reveal-armed][data-revealed],
+  .audienceCard[data-reveal-armed],
+  .stepItem[data-reveal-armed] .stepNumber {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Smooth scroll for in-page nav links ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+
+
+.page {
+  --brand-primary: #46aadc;        /* Open-Sky Blue — shipper voice (committed cerulean) */
+  --brand-secondary: #e1be5a;      /* Honey Saffron — carrier voice (committed warm) */
+  --brand-tertiary: #9ca0a8;       /* Cool Concrete — structural neutral */
+  --brand-error: #e26464;          /* Signal Coral — reserved */
+  --brand-neutral: #ffffff;        /* Paper White — sectioning surface */
+
+  /* Tinted neutrals — never pure black/white */
+  --ink: oklch(18% 0.02 240);
+  --ink-2: color-mix(in oklab, var(--ink) 78%, white);
+  --ink-3: color-mix(in oklab, var(--ink) 58%, white);
+  --ink-on-sky: oklch(20% 0.04 230);
+
+  /* Two-voice surfaces — Committed strategy: cream and sky carry real coverage
+     (mixes calibrated against the saturated brand source, not pale washes) */
+  --surface: color-mix(in oklab, white 96%, var(--brand-secondary));
+  --surface-2: color-mix(in oklab, white 90%, var(--brand-secondary));
+  --surface-3: color-mix(in oklab, white 82%, var(--brand-secondary));
+  --surface-cool: color-mix(in oklab, white 88%, var(--brand-primary));
+  --surface-cool-2: color-mix(in oklab, white 72%, var(--brand-primary));
+  --tint-sky: color-mix(in oklab, white 60%, var(--brand-primary));
+  --tint-cream: color-mix(in oklab, white 58%, var(--brand-secondary));
+
+  --border: color-mix(in oklab, var(--brand-tertiary) 55%, white);
+  --border-2: color-mix(in oklab, var(--ink) 14%, transparent);
+  --border-sky: color-mix(in oklab, var(--brand-primary) 78%, var(--border));
+  --border-cream: color-mix(in oklab, var(--brand-secondary) 82%, var(--border));
+
+  /* Editorial accent — stamp only, never decoration */
+  --accent: oklch(45% 0.09 220);
+
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.container {
+  width: min(1120px, calc(100% - 2 * var(--space-5)));
+  margin: 0 auto;
+}
+
+/* ---------- Topbar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: saturate(160%) blur(10px);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 280ms var(--motion-ease-soft),
+    border-bottom-color 280ms var(--motion-ease-soft),
+    box-shadow 280ms var(--motion-ease-soft);
+}
+
+.page[data-scrolled="true"] .topbar {
+  background: color-mix(in oklab, var(--surface) 94%, transparent);
+  border-bottom-color: var(--border);
+  box-shadow: 0 6px 24px color-mix(in oklab, var(--ink) 8%, transparent);
+}
+
+.topbarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brandMark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: 1.05rem;
+}
+
+.brandTag {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav a {
+  padding: 10px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.nav a:hover {
+  background: color-mix(in oklab, var(--brand-primary) 55%, transparent);
+  color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  .nav {
+    display: none;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding: clamp(56px, 8vw, 112px) 0 clamp(48px, 6vw, 80px);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* shipper sky — upper right, full-bleed wash */
+    radial-gradient(
+      95% 80% at 96% -12%,
+      color-mix(in oklab, var(--brand-primary) 82%, transparent) 0%,
+      color-mix(in oklab, var(--brand-primary) 32%, transparent) 38%,
+      transparent 72%
+    ),
+    /* carrier cream — lower left, paper warmth */
+    radial-gradient(
+      75% 65% at -8% 95%,
+      color-mix(in oklab, var(--brand-secondary) 86%, transparent) 0%,
+      color-mix(in oklab, var(--brand-secondary) 30%, transparent) 42%,
+      transparent 74%
+    ),
+    /* tonal floor — keeps page from going flat in the middle */
+    radial-gradient(
+      130% 110% at 50% 60%,
+      transparent 0%,
+      color-mix(in oklab, var(--brand-secondary) 10%, transparent) 100%
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--space-5) 0;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklab, white 72%, var(--brand-secondary));
+  border: 1px solid var(--border-cream);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.kickerDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  margin: 0;
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.subhead {
+  margin: var(--space-5) 0 0 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  color: var(--ink);
+  max-width: 56ch;
+  line-height: 1.45;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 13px 20px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--text-base);
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+@media (pointer: coarse) {
+  .button {
+    padding: 15px 22px;
+  }
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.buttonPrimary {
+  background: var(--ink);
+  color: oklch(98% 0.005 240);
+  border-color: var(--ink);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--ink) 18%, transparent);
+}
+
+.buttonPrimary:hover {
+  background: color-mix(in oklab, var(--ink) 86%, var(--accent));
+  border-color: color-mix(in oklab, var(--ink) 86%, var(--accent));
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px color-mix(in oklab, var(--ink) 24%, transparent);
+}
+
+.buttonGhost {
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.buttonGhost:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+.textLink {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 8px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 30%, transparent);
+  transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+
+.textLink:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ---------- Proof chips ---------- */
+
+.proofRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: var(--space-7) 0 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 720px) {
+  .proofRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.proofChip {
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 4px;
+}
+
+@media (min-width: 720px) {
+  .proofChip {
+    border-bottom: none;
+    padding: var(--space-4);
+    border-right: 1px solid var(--border);
+  }
+
+  .proofChip:last-child {
+    border-right: none;
+  }
+
+  .proofChip:first-child {
+    padding-left: 0;
+  }
+}
+
+.proofChip strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-base);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.proofChip span {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  padding: clamp(64px, 8vw, 112px) 0;
+}
+
+.section--paraQuien {
+  position: relative;
+  background: linear-gradient(
+    to right,
+    var(--surface-cool) 0%,
+    var(--surface-cool) 46%,
+    var(--surface-2) 54%,
+    var(--surface-2) 100%
+  );
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 899px) {
+  .section--paraQuien {
+    background: var(--surface-2);
+  }
+}
+
+.section--steps {
+  background: var(--surface-3);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.section--confianza {
+  background: var(--surface);
+}
+
+.sectionKicker {
+  margin: 0 0 var(--space-4) 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3.6vw, 2.8rem);
+  line-height: 1.06;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+
+.sectionLead {
+  margin: var(--space-4) 0 0 0;
+  color: var(--ink-2);
+  max-width: 64ch;
+  font-size: 1.0625rem;
+}
+
+/* ---------- Audience cards (asymmetric, not identical) ---------- */
+
+.audienceSplit {
+  margin-top: var(--space-7);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .audienceSplit {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: var(--space-6);
+  }
+}
+
+.audienceCard {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: clamp(28px, 3vw, 44px);
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.audienceCard--shipper {
+  background: color-mix(in oklab, white 70%, var(--brand-primary));
+  border: 1px solid var(--border-sky);
+  box-shadow: 0 18px 50px color-mix(in oklab, var(--brand-primary) 32%, transparent);
+}
+
+.audienceCard--carrier {
+  background: color-mix(in oklab, white 68%, var(--brand-secondary));
+  border: 1px solid var(--border-cream);
+  box-shadow: 0 18px 50px color-mix(in oklab, var(--brand-secondary) 34%, transparent);
+}
+
+@media (min-width: 900px) {
+  .audienceCard--carrier {
+    margin-top: var(--space-7);
+  }
+}
+
+.audienceLabel {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.audienceTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.audienceLead {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  max-width: 50ch;
+}
+
+.audienceBullets {
+  margin: var(--space-3) 0 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.audienceBullets li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.audienceBullets svg {
+  margin-top: 4px;
+  color: var(--accent);
+}
+
+.audienceCta {
+  margin-top: var(--space-4);
+  align-self: start;
+  text-decoration: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-base);
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--ink);
+  transition: gap 200ms var(--ease-out), color 200ms var(--ease-out);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.audienceCta:hover {
+  gap: 14px;
+}
+
+/* ---------- Steps ---------- */
+
+.stepList {
+  margin: var(--space-7) 0 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .stepList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.stepItem {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: start;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-2);
+}
+
+@media (min-width: 900px) {
+  .stepItem {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}
+
+.stepNumber {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  line-height: 0.9;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  margin: 0 0 var(--space-3) 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.025em;
+}
+
+.stepLine {
+  margin: 0 0 var(--space-2) 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.stepLine:last-child {
+  margin-bottom: 0;
+}
+
+.stepRole {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--brand-primary) 92%, white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.stepRole--carrier {
+  background: color-mix(in oklab, var(--brand-secondary) 95%, white);
+}
+
+/* ---------- Confianza: features + commitments ---------- */
+
+.featureGrid {
+  margin-top: var(--space-7);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.featureItem {
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out),
+    border-color 240ms var(--ease-out);
+}
+
+.featureItem:nth-child(1) {
+  background: color-mix(in oklab, white 84%, var(--brand-secondary));
+  border-color: var(--border-cream);
+}
+
+.featureItem:nth-child(2) {
+  background: color-mix(in oklab, white 84%, var(--brand-primary));
+  border-color: var(--border-sky);
+}
+
+.featureItem:nth-child(3) {
+  background: var(--surface-cool-2);
+  border-color: color-mix(in oklab, var(--brand-primary) 60%, var(--border));
+  color: var(--ink);
+}
+
+.featureItem:nth-child(3) h3 {
+  color: var(--ink);
+}
+
+.featureItem:nth-child(3) p {
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .featureItem:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 44px color-mix(in oklab, var(--ink) 14%, transparent);
+    border-color: color-mix(in oklab, var(--ink) 30%, var(--border));
+  }
+
+  .featureItem:nth-child(3):hover {
+    box-shadow: 0 22px 50px color-mix(in oklab, var(--brand-primary) 36%, transparent);
+    border-color: color-mix(in oklab, var(--brand-primary) 90%, var(--ink));
+  }
+}
+
+.featureTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.iconDot {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--brand-primary) 55%, white);
+  border: 1px solid color-mix(in oklab, var(--brand-primary) 80%, var(--border));
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.featureItem:nth-child(1) .iconDot {
+  background: color-mix(in oklab, var(--brand-secondary) 92%, white);
+  border-color: color-mix(in oklab, var(--brand-secondary) 95%, var(--border));
+}
+
+.featureItem:nth-child(2) .iconDot {
+  background: color-mix(in oklab, var(--brand-primary) 88%, white);
+  border-color: color-mix(in oklab, var(--brand-primary) 95%, var(--border));
+}
+
+.featureItem:nth-child(3) .iconDot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: oklch(98% 0.008 95);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 38%, transparent);
+}
+
+.featureItem h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 1.1rem;
+}
+
+.featureItem p {
+  margin: var(--space-3) 0 0 0;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.commitments {
+  position: relative;
+  margin-top: var(--space-8);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, white 35%, var(--brand-secondary));
+  color: var(--ink);
+  border: 1px solid color-mix(in oklab, var(--brand-secondary) 90%, var(--ink));
+  box-shadow: 0 20px 50px color-mix(in oklab, var(--brand-secondary) 38%, transparent);
+}
+
+.commitmentsLead {
+  margin: 0 0 var(--space-5) 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.commitments ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .commitments ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.commitments li {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid color-mix(in oklab, var(--ink) 22%, transparent);
+}
+
+.commitments h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.commitments p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+/* ---------- Final CTA band ---------- */
+
+/* Drenched final CTA: the surface IS the color */
+.section--cta {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, white 30%, var(--brand-primary)) 0%,
+    color-mix(in oklab, white 52%, var(--brand-primary)) 60%,
+    color-mix(in oklab, white 60%, var(--brand-secondary)) 100%
+  );
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: clamp(64px, 8vw, 120px) 0;
+  overflow: hidden;
+}
+
+.section--cta::before {
+  content: "";
+  position: absolute;
+  inset: auto -10% -40% auto;
+  width: 70%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in oklab, var(--brand-secondary) 60%, transparent) 0%,
+    color-mix(in oklab, var(--brand-secondary) 20%, transparent) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.section--cta > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.ctaPanel {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 56ch;
+}
+
+.sectionKicker--invert {
+  color: var(--ink-on-sky);
+}
+
+.sectionTitle--cta {
+  max-width: 22ch;
+  color: var(--ink);
+}
+
+.ctaPanelLead {
+  margin: 0;
+  color: var(--ink-on-sky);
+  font-size: 1.0625rem;
+  max-width: 52ch;
+  line-height: 1.5;
+}
+
+.ctaPanelRow {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.buttonPrimary--invert {
+  box-shadow: 0 12px 32px color-mix(in oklab, var(--ink) 28%, transparent);
+}
+
+.buttonPrimary--invert:hover {
+  box-shadow: 0 16px 38px color-mix(in oklab, var(--ink) 36%, transparent);
+}
+
+.buttonGhost--invert {
+  background: var(--brand-neutral);
+  border-color: var(--ink);
+}
+
+.buttonGhost--invert:hover {
+  background: color-mix(in oklab, var(--brand-neutral) 88%, var(--ink));
+  color: var(--ink);
+}
+
+.ctaPanelLogin {
+  margin: var(--space-3) 0 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-on-sky);
+}
+
+.ctaPanelLogin a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 1px;
+}
+
+.ctaPanelLogin a:hover {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  padding: var(--space-8) 0 max(var(--space-7), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklab, white 76%, var(--brand-secondary));
+}
+
+.footerInner {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+@media (min-width: 720px) {
+  .footerInner {
+    grid-template-columns: 1.4fr 1fr auto;
+  }
+}
+
+.footerBrand {
+  display: grid;
+  gap: 4px;
+}
+
+.footerBrand strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.footerBrand span {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.footerNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.footerNav a {
+  text-decoration: none;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.footerNav a:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+
+.legal {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,72 @@
+/* Tailwind v4 entry — bridges DESIGN.md tokens into utility classes.
+   Imported first by main.tsx so legacy CSS still cascades on top until
+   the migration to shadcn/ui primitives finishes everywhere.
+
+   TWO-TIER TOKEN SYSTEM
+   ─────────────────────
+   This file defines GLOBAL tokens via @theme (--color-*, --font-*, --radius-*,
+   --ease-out-*). These are available everywhere and consumed by shadcn/ui
+   primitives and Tailwind utility classes (e.g. text-ink, bg-brand).
+
+   Page-scoped CSS (public.css → .publicPage, dashboard.css → .dashboardPage)
+   defines a PARALLEL set of LOCAL tokens (--brand-primary, --ink, --paper, …)
+   scoped to their container. These are consumed by legacy CSS rules in those
+   same files. The values are deliberately close but not identical — the scoped
+   tokens allow per-page palette overrides without touching the global theme.
+
+   Rule for new code: use Tailwind utilities / @theme tokens for shared
+   components; use the scoped custom properties only inside the legacy CSS
+   rules in the corresponding page stylesheet. Do not cross-reference
+   (e.g. `var(--color-ink)` inside dashboard.css or `var(--ink)` inside a
+   Tailwind class). If a component needs to span both tiers, promote the token
+   to the global @theme and reference `var(--color-*)` consistently. */
+
+@import "tailwindcss";
+
+@theme {
+    /* Typography — mirrors DESIGN.md "The Plain-Spoken Dispatch" stack. */
+    --font-display: "Unbounded", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-body: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Color — committed two-voice palette (mirrors :root in global.css and
+       landing.css). OKLCH only, never #000/#fff in ink/interactive states. */
+    --color-ink: oklch(18% 0.02 240);
+    --color-ink-soft: oklch(35% 0.02 240);
+    --color-ink-faint: oklch(52% 0.02 240);
+    --color-paper: #ffffff;
+    --color-brand: #46aadc;        /* Open-Sky Blue — shipper voice (committed cerulean) */
+    --color-brand-warm: #e1be5a;   /* Honey Saffron — carrier voice (committed warm) */
+    --color-brand-tertiary: #9ca0a8;
+    --color-brand-error: #e26464;
+    /* Committed surfaces — calibrated against the saturated brand source. */
+    --color-surface: color-mix(in oklab, white 96%, var(--color-brand-warm));
+    --color-surface-warm: color-mix(in oklab, white 90%, var(--color-brand-warm));
+    --color-surface-cool: color-mix(in oklab, white 88%, var(--color-brand));
+    --color-stamp: oklch(45% 0.09 220);
+    --color-stroke: color-mix(in oklab, var(--color-brand-tertiary) 55%, white);
+    --color-stroke-strong: color-mix(in oklab, var(--color-ink) 24%, transparent);
+    --color-ring: color-mix(in oklab, var(--color-ink) 15%, transparent);
+    --color-banner-error: color-mix(in oklab, var(--color-brand-error) 16%, var(--color-paper));
+    --color-banner-error-ink: color-mix(in oklab, var(--color-brand-error) 40%, var(--color-ink));
+    --color-banner-error-edge: color-mix(in oklab, var(--color-brand-error) 65%, var(--color-ink));
+
+    /* Radii — Pill-or-Container Rule: pill (999) for interactive, 10/16/24 for containers. */
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+
+    /* Motion — ease-out-quart/expo, no bounce. */
+    --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tailwind v4 generates `border-DEFAULT` from --color-stroke when
+   it sees `border` without a color. Pin the default so existing
+   `border` short-hand utilities pick up our token. */
+@layer base {
+    *,
+    ::before,
+    ::after {
+        border-color: var(--color-stroke);
+    }
+}

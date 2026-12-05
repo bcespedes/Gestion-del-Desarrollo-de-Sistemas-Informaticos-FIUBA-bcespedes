@@ -1,0 +1,1407 @@
+/* Carrier (Transportista) section styles — REQ-BE-00009 / REQ-BE-00010.
+   Builds on the landing typography tokens; intentionally minimal so the
+   impeccable polish iteration stays focused on the form / list ergonomics. */
+
+/* Carrier section = the carrier voice. Manifest Cream stamp throughout —
+   vehicles, transport windows, and admin work all sit on the carrier's
+   own ground. Brand tokens inherit from :root in global.css. */
+.carrierPage {
+    /* Carrier voice: Manifest Cream (warm) — not sky blue.
+       --brand-primary stays sky for header token compat; --cream is the
+       carrier-side voice used for surfaces, badges, and form fills. */
+    --brand-primary: oklch(89% 0.06 235);
+    --brand-secondary: oklch(91% 0.07 95);
+    --brand-tertiary: oklch(75% 0.005 240);
+    --brand-error: oklch(72% 0.16 25);
+    --paper: oklch(99% 0.005 240);
+    --cream: oklch(80% 0.13 82);
+    /* Manifest Cream source */
+    --cream-deep: oklch(72% 0.11 78);
+    /* deep honey for contrast text */
+
+    /* Sky blue surface tokens — used for availability window cards */
+    --sky-surface: color-mix(in oklab, var(--brand-primary) 13%, var(--paper));
+    --sky-border: color-mix(in oklab, var(--brand-primary) 28%, transparent);
+    --sky-deep: oklch(48% 0.14 235);
+    /* dark sky for contrast text */
+
+    /* "Visible" badge: sky blue — matches card palette */
+    --status-active-bg: color-mix(in oklab, var(--brand-primary) 20%, var(--paper));
+    --status-active-fg: var(--sky-deep);
+
+    --ink: oklch(18% 0.02 240);
+    --ink-2: color-mix(in oklab, var(--ink) 78%, var(--paper));
+    --ink-3: color-mix(in oklab, var(--ink) 62%, var(--paper));
+    --surface: var(--paper);
+    --surface-2: color-mix(in oklab, var(--paper) 92%, var(--brand-tertiary));
+    /* page-bg: sky blue tint — carrier is now the blue voice. */
+    --page-bg: oklch(97.5% 0.008 232);
+    --surface-form: color-mix(in oklab, var(--cream) 8%, var(--paper));
+    --border: color-mix(in oklab, var(--brand-tertiary) 70%, var(--paper));
+
+    background: var(--page-bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Carrier voice: Sky blue colored header */
+.carrierPage .appHeader {
+    background: color-mix(in oklab, var(--brand-primary) 10%, var(--surface));
+    border-bottom: 3px solid color-mix(in oklab, var(--brand-primary) 40%, transparent);
+}
+
+.carrierPage .appHeaderBrand {
+    color: var(--ink);
+}
+
+.carrierMain {
+    flex: 1;
+}
+
+/* Carrier voice: Sky blue accent on header and key sections */
+.carrierMain .listHeader {
+    padding-bottom: var(--space-4);
+    border-bottom: 2px solid color-mix(in oklab, var(--brand-primary) 35%, transparent);
+}
+
+/* Override landing's fluid sectionTitle with a fixed product-UI scale. */
+.carrierMain .sectionTitle {
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    max-width: 32ch;
+    color: var(--ink);
+}
+
+.carrierMain .sectionLead {
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.6;
+    max-width: 48ch;
+    color: var(--ink-2);
+}
+
+
+.listHeader {
+    margin: 24px 0 20px;
+}
+
+.formHeader {
+    margin: 32px 0 24px;
+}
+
+.listHeader {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+/* Form internals (.vehicleForm, .fieldGrid, .dimensions, .toggleRow,
+   .input, .textarea, .uploader*) moved to Tailwind utilities + shadcn/ui
+   primitives in src/components/ui/. Vehicle-list cards still live below. */
+
+.vehicleGrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+
+.vehicleCard {
+    background: var(--brand-neutral);
+    border: 1px solid var(--border-cream);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px color-mix(in oklab, var(--brand-secondary) 22%, transparent);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .vehicleCard:hover,
+    .vehicleCard:focus-within {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px color-mix(in oklab, var(--ink) 12%, transparent);
+    }
+}
+
+.vehicleCard.isHighlighted {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.cardImage {
+    aspect-ratio: 16 / 9;
+    background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+
+.cardImage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cardPlaceholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 48px;
+}
+
+.cardBody {
+    padding: 16px;
+}
+
+.cardBody h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: var(--ink);
+}
+
+.cardMeta {
+    margin: 4px 0;
+    color: var(--ink-2);
+    font-size: 14px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px 16px;
+    flex-wrap: wrap;
+}
+
+.emptyState {
+    text-align: center;
+    padding: clamp(40px, 6vw, 64px) 24px;
+    /* Carrier-voice surface: cream tint instead of generic dashed box */
+    background: color-mix(in oklab, var(--cream) 12%, var(--paper));
+    border: 1px solid color-mix(in oklab, var(--cream) 40%, transparent);
+    border-radius: 16px;
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    color: var(--ink-2);
+}
+
+.emptyStateTitle {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0;
+}
+
+.emptyFleetHint {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin: 0;
+}
+
+.emptyFleetHint .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.emptyFleetHint .link:hover {
+    color: color-mix(in oklab, var(--accent) 75%, var(--ink));
+}
+
+.errorPanel {
+    padding: 16px;
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--brand-error) 12%, var(--surface));
+    color: color-mix(in oklab, var(--brand-error) 70%, var(--ink));
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+}
+
+.paginator {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: var(--ink-2);
+}
+
+.skeleton .skeletonCard {
+    height: 280px;
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+}
+
+.skeleton .skeletonCard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            color-mix(in oklab, var(--paper) 55%, transparent) 50%,
+            transparent 100%);
+    transform: translateX(-100%);
+    animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+@keyframes skeleton-shimmer {
+    to {
+        transform: translateX(200%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton .skeletonCard::after {
+        animation: none;
+    }
+}
+
+/* ── Dialog entrance animations ─────────────────────────────────────── */
+
+@keyframes dialog-enter {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes backdrop-enter {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes paymark-in {
+    from { opacity: 0; transform: scale(0.55); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* Confirm dialog (replaces window.confirm for destructive actions) */
+.confirmDialog {
+    /* Tailwind preflight resets `dialog { margin: 0 }`, which kills the UA
+       `margin: auto` that centers a `:modal` dialog. Restore it. */
+    margin: auto;
+    border: 1px solid color-mix(in oklab, var(--cream) 40%, transparent);
+    border-radius: 16px;
+    padding: 0;
+    max-width: min(420px, calc(100% - 32px));
+    background: var(--surface-form);
+    color: var(--ink);
+    box-shadow: 0 24px 64px color-mix(in oklab, var(--ink) 24%, transparent);
+    animation: dialog-enter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.confirmDialog::backdrop {
+    background: color-mix(in oklab, var(--ink) 48%, transparent);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    animation: backdrop-enter 180ms var(--ease-out) both;
+}
+
+/* Pay action: saffron (monetary voice) border + inner glow */
+.confirmDialog[data-action="pay"],
+.confirmDialog[data-action="retry_payment"] {
+    border-color: color-mix(in oklab, var(--brand-secondary) 38%, transparent);
+    box-shadow:
+        0 24px 64px color-mix(in oklab, var(--ink) 18%, transparent),
+        0 0 0 1px color-mix(in oklab, var(--brand-secondary) 10%, transparent) inset;
+}
+
+/* Shield icon — trust signal for payment actions */
+.confirmDialogPaymark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--brand-secondary) 18%, var(--surface));
+    border: 1.5px solid color-mix(in oklab, var(--brand-secondary) 30%, transparent);
+    color: var(--chip-ink-warning);
+    animation: paymark-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 80ms;
+    flex-shrink: 0;
+}
+
+.confirmDialogPaymark svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Neutral icon for cancel/abandon dialogs */
+.confirmDialogCancelmark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--ink-3) 12%, var(--surface));
+    border: 1.5px solid color-mix(in oklab, var(--ink-3) 22%, transparent);
+    color: var(--ink-2);
+    animation: paymark-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 80ms;
+    flex-shrink: 0;
+}
+
+.confirmDialogCancelmark svg {
+    width: 22px;
+    height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirmDialogCancelmark {
+        animation: none;
+    }
+}
+
+.confirmDialogBody {
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+}
+
+.confirmDialogTitle {
+    font-family: var(--font-display);
+    letter-spacing: -0.022em;
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.confirmDialogRoute {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 0;
+    padding: 8px 12px;
+    background: color-mix(in oklab, var(--cream) 20%, transparent);
+    border-radius: 8px;
+}
+
+/* Action label — bold display treatment to name the action clearly */
+.confirmDialogLead {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
+/* Saffron tint on "Pagar" / "Reintentar pago" — saffron is the monetary voice */
+.confirmDialog[data-action="pay"] .confirmDialogLead,
+.confirmDialog[data-action="retry_payment"] .confirmDialogLead {
+    color: var(--chip-ink-warning);
+}
+
+.confirmDialogText {
+    margin: 0;
+    color: var(--ink-2);
+}
+
+.confirmDialogActions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+/* Confirm button: saffron glow + subtle press in the pay dialog */
+.confirmDialog[data-action="pay"] .confirmDialogConfirmBtn:hover:not(:disabled),
+.confirmDialog[data-action="retry_payment"] .confirmDialogConfirmBtn:hover:not(:disabled) {
+    box-shadow: 0 8px 28px color-mix(in oklab, var(--brand-secondary) 42%, transparent);
+}
+
+.confirmDialog[data-action="pay"] .confirmDialogConfirmBtn:active:not(:disabled),
+.confirmDialog[data-action="retry_payment"] .confirmDialogConfirmBtn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 8px color-mix(in oklab, var(--brand-secondary) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirmDialog,
+    .confirmDialog::backdrop,
+    .confirmDialogPaymark {
+        animation: none;
+    }
+}
+
+/* ── Search page (REQ-FE-00006) ──────────────────────────────────────── */
+
+.searchShell {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.searchHeader {
+    margin: 24px 0 16px;
+    text-align: center;
+}
+
+.searchHeader .sectionTitle {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(2rem, 3.5vw, 2.6rem);
+    margin: 0 0 12px;
+    color: var(--ink);
+}
+
+.searchHeader .sectionLead {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--ink-2);
+}
+
+.searchForm {
+    display: grid;
+    gap: 16px;
+    background: var(--brand-neutral);
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid var(--border-sky);
+    box-shadow: 0 10px 28px color-mix(in oklab, var(--brand-primary) 18%, transparent);
+    grid-template-columns: 1fr;
+}
+
+.searchField {
+    display: grid;
+    gap: 8px;
+}
+
+.searchField>span {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.searchField input {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.5;
+    background: var(--brand-neutral);
+    color: var(--ink);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+    min-height: 44px;
+}
+
+/* ── Carrier cargo-offer inbox + shipments (US10 / US12) ───────────── */
+
+.inboxFilterLabel {
+    display: grid;
+    gap: 6px;
+    min-width: 220px;
+}
+
+.inboxFilterLabel>span {
+    font-weight: 600;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+}
+
+.inboxFilterSelect {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 10px 12px;
+}
+
+.offerInboxGrid,
+.shipmentGrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+}
+
+.offerInboxCard,
+.shipmentCard {
+    background: var(--surface-form);
+    border: 1px solid var(--border-cream);
+    border-radius: 16px;
+    box-shadow: 0 8px 20px color-mix(in oklab, var(--brand-secondary) 14%, transparent);
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+}
+
+.offerInboxHead,
+.shipmentHead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.offerInboxRoute,
+.shipmentHead h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+
+.offerInboxMeta,
+.shipmentMeta {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+}
+
+.offerInboxMeta p,
+.shipmentMeta {
+    margin: 0;
+}
+
+.offerInboxDetails {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--paper) 90%, var(--brand-secondary));
+}
+
+.offerInboxDetails>summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    font-weight: 600;
+}
+
+.offerInboxDetails[open]>summary {
+    border-bottom: 1px solid var(--border);
+}
+
+.offerInboxDetailBody {
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+}
+
+.offerInboxDetailBody h3 {
+    margin: 6px 0 2px;
+    font-size: 0.95rem;
+}
+
+.offerInboxDetailBody p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+}
+
+.offerInboxActions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.shipmentsFilter {
+    display: inline-flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.searchField input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+}
+
+.searchField input:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--brand-primary) 70%, var(--ink));
+    outline-offset: 2px;
+    border-color: color-mix(in oklab, var(--brand-primary) 70%, var(--ink));
+}
+
+.searchField input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.searchResults {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* Mobile adaptations: single-column lists and larger touch targets */
+@media (max-width: 640px) {
+
+    .offerInboxGrid,
+    .shipmentGrid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .offerInboxCard,
+    .shipmentCard {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .offerInboxActions {
+        flex-direction: column;
+    }
+
+    .offerInboxActions>button,
+    .offerInboxActions>a,
+    .paginator button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .paginator {
+        gap: 12px;
+    }
+}
+
+.searchCard {
+    background: var(--brand-neutral);
+    border: 1px solid var(--border-sky);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px color-mix(in oklab, var(--brand-primary) 14%, transparent);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .searchCard:hover,
+    .searchCard:focus-within {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px color-mix(in oklab, var(--ink) 12%, transparent);
+    }
+}
+
+.searchCardBody {
+    display: grid;
+    gap: 8px;
+}
+
+.searchCardBody h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.searchCardBody p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.4;
+}
+
+.searchCardBody strong {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.searchCardActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px 16px;
+}
+
+.searchCardActions .button {
+    flex: 1;
+    min-width: 0;
+}
+
+.searchStatePanel {
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    text-align: center;
+    padding: 32px 24px;
+    border: 2px dashed var(--border-sky);
+    border-radius: 16px;
+    background: var(--surface-cool);
+}
+
+.searchStatePanel h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.searchStatePanel p {
+    margin: 0;
+    color: var(--ink-2);
+    max-width: 60ch;
+}
+
+/* Loading skeleton for search results */
+.searchResults.skeleton .skeletonCard {
+    height: 180px;
+    background: linear-gradient(90deg,
+            color-mix(in oklab, var(--ink) 4%, transparent),
+            color-mix(in oklab, var(--ink) 8%, transparent),
+            color-mix(in oklab, var(--ink) 4%, transparent));
+    background-size: 200% 100%;
+    animation: skeleton 1.4s linear infinite;
+    border-radius: 16px;
+}
+
+@keyframes skeleton {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .searchResults.skeleton .skeletonCard {
+        animation: none;
+    }
+}
+
+/* TransportWindow grid and cards (REQ-FE-00016) */
+.windowGrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+}
+
+.windowCard {
+    background: var(--paper);
+    border: 1px solid var(--sky-border);
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 16px color-mix(in oklab, var(--brand-primary) 14%, transparent);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+    /* Allow the grid track to enforce its 1fr width even when a child
+       (eg. a long Google formatted_address in .windowRoute) reports a
+       wider min-content. Without this, the title widens the card past
+       its column. */
+    min-width: 0;
+}
+
+.windowCardHeader,
+.windowCardBody {
+    min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .windowCard:not(.isInactive):hover,
+    .windowCard:not(.isInactive):focus-within {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 28px color-mix(in oklab, var(--ink) 10%, transparent);
+    }
+}
+
+.windowCard.isInactive {
+    background: color-mix(in oklab, var(--page-bg) 80%, var(--surface));
+    box-shadow: none;
+}
+
+/* Opacity only on content areas — cardActions stays at full opacity so
+   the Mostrar button is always easy to click on hidden windows. */
+.windowCard.isInactive .windowCardHeader,
+.windowCard.isInactive .windowCardBody {
+    opacity: 0.72;
+}
+
+.windowCard.isInactive .windowRoute {
+    color: var(--ink-2);
+}
+
+.windowCardHeader {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 16px 10px;
+    background: var(--sky-surface);
+    border-bottom: 1px solid var(--sky-border);
+}
+
+.windowRoute {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    align-self: stretch;
+    margin: 0;
+}
+
+.statusBadge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.statusActive {
+    background: var(--status-active-bg);
+    color: var(--status-active-fg);
+}
+
+.statusInactive {
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+    color: var(--ink-2);
+}
+
+.windowCardBody {
+    padding: 10px 16px 14px;
+}
+
+.windowMeta {
+    margin: 3px 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+}
+
+.windowMeta strong {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* Plate number: wider tracking reads as a vehicle identifier */
+.windowCardBody .windowMeta:first-child strong {
+    letter-spacing: 0.07em;
+}
+
+/* Price + max distance: the commercial signal — larger, full ink, tabular */
+.windowCardBody .windowMeta:nth-child(2) {
+    font-size: 0.9375rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    margin: 5px 0;
+}
+
+.windowCardBody .windowMeta:nth-child(2) strong {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* Date range: temporal reference — separated with a hair rule, tabular nums */
+.windowCardBody .windowMeta:last-child {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in oklab, var(--sky-border) 55%, transparent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.005em;
+}
+
+/* Form hydrating skeleton */
+.formSkeleton {
+    margin: 32px 0 24px;
+    display: grid;
+    gap: 24px;
+}
+
+.formSkeletonTitle {
+    height: 28px;
+    width: 220px;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+    position: relative;
+    overflow: hidden;
+}
+
+.formSkeletonBlock {
+    height: 120px;
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+    position: relative;
+    overflow: hidden;
+}
+
+.formSkeletonRow {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.formSkeletonField {
+    height: 56px;
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    position: relative;
+    overflow: hidden;
+}
+
+.formSkeletonActions {
+    height: 40px;
+    width: 200px;
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+    position: relative;
+    overflow: hidden;
+}
+
+.formSkeletonTitle::after,
+.formSkeletonBlock::after,
+.formSkeletonField::after,
+.formSkeletonActions::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            color-mix(in oklab, var(--paper) 55%, transparent) 50%,
+            transparent 100%);
+    transform: translateX(-100%);
+    animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .formSkeletonTitle::after,
+    .formSkeletonBlock::after,
+    .formSkeletonField::after,
+    .formSkeletonActions::after {
+        animation: none;
+    }
+}
+
+/* Post-save success banner */
+.savedBanner {
+    /* Fixed toast — centered at bottom, doesn't push layout */
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: max-content;
+    max-width: min(520px, calc(100vw - 48px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 24px;
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--cream) 28%, var(--paper));
+    border: 1px solid color-mix(in oklab, var(--cream) 55%, transparent);
+    box-shadow: 0 12px 40px color-mix(in oklab, var(--ink) 22%, transparent);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    animation: savedBannerIn 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Stack a second toast above the first if both appear simultaneously */
+.savedBanner+.savedBanner {
+    bottom: calc(28px + 60px + 8px);
+}
+
+.errorBanner {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: max-content;
+    max-width: min(520px, calc(100vw - 48px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 24px;
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--brand-error) 12%, var(--paper));
+    border: 1px solid color-mix(in oklab, var(--brand-error) 35%, transparent);
+    box-shadow: 0 12px 40px color-mix(in oklab, var(--ink) 22%, transparent);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    animation: savedBannerIn 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.savedBannerClose {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.savedBannerClose:hover {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+.savedBannerClose:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ink) 15%, transparent);
+    outline-offset: 3px;
+}
+
+.savedBannerUndo {
+    background: none;
+    border: 1px solid color-mix(in oklab, var(--ink) 30%, transparent);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    padding: 4px 12px;
+    flex-shrink: 0;
+    transition: background-color 120ms ease;
+}
+
+.savedBannerUndo:hover {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+.savedBannerUndo:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ink) 15%, transparent);
+    outline-offset: 3px;
+}
+
+@keyframes savedBannerIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .savedBanner {
+        animation: none;
+    }
+}
+
+/* Window card action hierarchy — Edit leads (flex, takes available space),
+   labelled toggle + delete buttons sit on the right. */
+.cardEditBtn {
+    display: flex;
+    /* override Tailwind's inline-flex so flex-grow works reliably */
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+}
+
+.cardSecondaryActions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+/* Labeled secondary action buttons: icon + short text, compact padding */
+.cardSecondaryBtn {
+    gap: 5px;
+    padding-inline: 10px;
+}
+
+.cardSecondaryBtn [aria-hidden] svg,
+.cardSecondaryBtn svg {
+    flex-shrink: 0;
+}
+
+/* Visible label text beside the icon */
+.cardActionLabel {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+}
+
+.cardDeleteBtn {
+    color: color-mix(in oklab, var(--brand-error) 80%, var(--ink));
+}
+
+.cardDeleteBtn:hover {
+    color: var(--brand-error);
+    background: color-mix(in oklab, var(--brand-error) 8%, transparent);
+}
+
+/* Availability form card — replaces inline Tailwind on <form> */
+.windowForm {
+    display: grid;
+    gap: 1.5rem;
+    background: var(--surface-form);
+    padding: 1.5rem;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px color-mix(in oklab, var(--ink) 6%, transparent);
+    border: 1px solid color-mix(in oklab, var(--cream) 40%, transparent);
+}
+
+.windowFormNumericFields {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+
+.windowFormActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.fieldSection {
+    display: grid;
+    gap: 16px;
+}
+
+/* Origin / Destination zone fieldsets */
+.zoneGroup {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.zoneGroupDestination {
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--border) 70%, transparent);
+}
+
+.zoneGroupLegend {
+    padding: 0 8px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+}
+
+.zoneGroupFields {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+
+/* Date-range fieldset — groups available_from + available_to semantically */
+.dateRange {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    margin: 0;
+}
+
+/* Unify legend style with .zoneGroupLegend — same form, same treatment */
+.dateRange legend {
+    padding: 0 8px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+}
+
+/* Keyboard shortcut hint badge — shown only on pointer (desktop) devices */
+.kbdHint {
+    display: none;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 5px;
+    border: 1px solid color-mix(in oklab, currentColor 35%, transparent);
+    border-radius: 4px;
+    background: color-mix(in oklab, currentColor 8%, transparent);
+    letter-spacing: 0.02em;
+    opacity: 0.75;
+    vertical-align: middle;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kbdHint {
+        display: inline-block;
+    }
+}
+
+/* No-vehicles inline callout in the form */
+.noVehiclesCallout {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--cream) 16%, var(--paper));
+    border: 1px solid color-mix(in oklab, var(--cream) 45%, transparent);
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+}
+
+.noVehiclesCtaLink {
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+}
+
+.noVehiclesCtaLink:hover {
+    color: color-mix(in oklab, var(--cream-deep) 90%, var(--ink));
+}
+
+.requiredNote {
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    margin: 0;
+}
+
+.requiredStar {
+    color: color-mix(in oklab, var(--brand-error) 80%, var(--ink));
+    font-weight: 700;
+}
+
+.field.fieldReadonly {
+    gap: 6px;
+    margin: 0;
+}
+
+.fieldReadonly dt {
+    font-weight: 600;
+    color: var(--ink-2);
+    font-size: 14px;
+}
+
+.fieldReadonly dd {
+    margin: 0;
+}
+
+.fieldError {
+    font-size: 12px;
+    color: color-mix(in oklab, var(--brand-error) 80%, var(--ink));
+    margin: 0;
+}
+
+.confirmText {
+    font-size: 13px;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--brand-error) 70%, var(--ink));
+    width: 100%;
+}
+
+@media (max-width: 360px) {
+    .vehicleForm {
+        padding: 16px;
+    }
+
+    .fieldGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* RadiusControl (US50 / REQ-FE-00027 + REQ-BE-00039 AC12) — input + minimal
+   Google Map with editable circle. Kept visually quiet so it nests cleanly
+   under its AddressPicker without competing for attention. Role-parameterised:
+   the same shell renders the pickup or dropoff circle. */
+.radiusControl {
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.radiusLabel {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.radiusHelp {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin: 0;
+}
+
+.radiusError {
+    font-size: 12px;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--brand-error) 80%, var(--ink));
+    margin: 0;
+}
+
+.radiusPlaceholder {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 0;
+    padding: 16px;
+    border: 1px dashed color-mix(in oklab, var(--border) 70%, transparent);
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--paper) 92%, var(--ink));
+    text-align: center;
+}
+
+.radiusMap {
+    height: 220px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: color-mix(in oklab, var(--paper) 92%, var(--ink));
+}
+
+/* US54 — link from a cargo offer's shipper name to its public profile. */
+.offerInboxShipperLink {
+    color: var(--brand-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.offerInboxShipperLink:hover {
+    text-decoration: none;
+}

@@ -1,0 +1,158 @@
+/* Auth page frame — owns the brand var scope and the sticky app header.
+   The form internals (cards, inputs, buttons, alerts, role pickers) now
+   live in Tailwind utilities + shadcn/ui primitives under
+   `src/components/ui/`. This file keeps only what those primitives don't
+   own: the page wrapper, the suspense fallback shell, and the header. */
+
+.authPage {
+    /* Auth = the warm welcome. Cream surface holds the page; auth cards
+       float on the deeper Surface 2 so they have a tonal edge without
+       needing a heavy border. Tokens come from :root in global.css. */
+    --page-bg: var(--surface-2);
+
+    background: var(--page-bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Suspense fallback shell. Real auth pages render their own <main>. */
+.authMain {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--space-7) var(--space-5);
+}
+
+/* Header — deeper cream stamp, ink-tinted bottom rule keeps it grounded
+   instead of dissolving into the page surface below. */
+.appHeader {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.appHeaderInner {
+    width: 100%;
+    padding: var(--space-3) var(--space-5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.appHeaderBrand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-size: 1.1rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.appHeaderActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.appHeaderNavCluster {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.appHeaderEmail {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    max-width: 22ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.appHeaderLink {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    padding: 8px 12px;
+        min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-sm);
+}
+
+.appHeaderLinkPill {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.appHeaderBadge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: color-mix(in oklab, var(--brand-secondary) 40%, var(--paper));
+    border: 1px solid color-mix(in oklab, var(--brand-secondary) 70%, var(--ink));
+    border-radius: 999px;
+    padding: 2px 8px;
+    line-height: 1.2;
+}
+
+.appHeaderLink:hover {
+    background: color-mix(in oklab, var(--brand-primary) 28%, transparent);
+}
+
+@media (max-width: 480px) {
+    .appHeaderInner {
+        gap: var(--space-2);
+    }
+
+    .appHeaderEmail {
+        display: none;
+    }
+
+    .appHeaderBrand {
+        font-size: 1rem;
+    }
+
+    .appHeaderLink {
+        padding: 6px 10px;
+        min-height: 44px;
+    }
+
+    .appHeaderBadge {
+        display: inline-flex;
+        padding: 2px 6px;
+        font-size: 0.675rem;
+    }
+
+    .authMain {
+        padding: var(--space-5) var(--space-4);
+    }
+}
+
+.appHeaderProfile {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    border: 1px solid var(--ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-right: 0.5rem;
+    display: inline-block;
+    transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+
+.appHeaderProfile:hover {
+    background: var(--ink);
+    color: var(--brand-neutral);
+}

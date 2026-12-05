@@ -1,0 +1,81 @@
+es:
+  hello: "Hola mundo"
+  cargo_offer_mailer:
+    notify_carrier:
+      subject: "Nueva oferta de carga recibida — Truckr®"
+    notify_shipper_offer_accepted:
+      subject: "Tu oferta de carga fue aceptada — Truckr®"
+    notify_shipper_offer_rejected:
+      subject: "Actualización de tu oferta de carga — Truckr®"
+  errors:
+    unauthorized: "Autenticación requerida"
+    invalid_credentials: "Email o contraseña inválidos"
+    forbidden: "Acceso denegado"
+    not_found: "Recurso no encontrado"
+    carrier_role_required: "Se requiere rol de transportista"
+    rate_limited: "Demasiados intentos. Intentá en 15 minutos."
+    payments:
+      unauthorized: "Sólo el expedidor dueño del envío puede pagarlo"
+      already_paid: "Este envío ya fue pagado"
+      shipment_not_accepted: "El envío no está en estado aceptado y no puede pagarse"
+      generic: "No pudimos procesar el pago. Intentá de nuevo."
+    reviews:
+      create:
+        # Message shown when the authenticated user is not the owning shipper
+        # nor the assigned carrier for the shipment.
+        unauthorized: "Sólo el expedidor dueño o el transportista asignado al envío pueden dejar una reseña"
+        shipment_not_delivered: "Sólo se puede dejar una reseña una vez que el envío fue entregado"
+        already_reviewed: "Ya dejaste una reseña para este envío"
+      shipper:
+        average_rating: "Puntuación promedio"
+        count: "%{count} reseñas"
+        empty: "Este expedidor todavía no tiene reseñas"
+    shipments:
+      shipment_not_accepted: "El envío no está en estado aceptado"
+      shipment_not_paid: "El envío todavía no fue pagado"
+      shipment_not_in_transit: "El envío no está en tránsito"
+      transition_not_allowed: "La transición del envío no está permitida"
+      generic: "No pudimos actualizar el envío. Intentá de nuevo."
+    payouts:
+      no_escrowed_payment: "No se puede crear el pago: no hay un pago en escrow para este envío"
+      already_paid: "Ya existe un pago para este envío"
+      shipment_not_delivered: "El pago solo se puede crear para un envío entregado"
+      generic: "No pudimos procesar el pago al transportista. Intentá de nuevo."
+
+    messages:
+      password_complexity:
+        upper: "debe contener al menos una mayúscula"
+        lower: "debe contener al menos una minúscula"
+        digit: "debe contener al menos un dígito"
+  activerecord:
+    errors:
+      models:
+        cargo:
+          attributes:
+            base:
+              distance_unavailable: "No se pudo calcular la distancia del recorrido. Verificá que las direcciones sean accesibles por ruta e intentá de nuevo."
+        transport_window:
+          attributes:
+            base:
+              open_destination_partial: "los campos de destino deben estar todos completos o todos vacíos"
+              vehicle_must_be_kept_when_active: "la ventana no puede estar activa si su vehículo fue dado de baja"
+        cargo_offer:
+          attributes:
+            estimated_km:
+              must_be_positive: "debe ser mayor que 0"
+            pickup_window:
+              out_of_window_range: "la ventana de retiro de la carga no se superpone con la disponibilidad del transporte"
+            transport_window:
+              already_taken: "la ventana de transporte ya tiene una oferta pendiente o aceptada"
+            weight_kg:
+              exceeds_vehicle_capacity: "excede la capacidad de carga del vehículo"
+            volume_cm3:
+              exceeds_vehicle_capacity: "excede la capacidad volumétrica del vehículo"
+        vehicle:
+          attributes:
+            plate:
+              immutable: "la patente no se puede modificar después de creada"
+            base:
+              has_active_windows: "el vehículo tiene ventanas de transporte activas y no puede darse de baja"
+              has_pending_commitments: "el vehículo tiene compromisos pendientes (ofertas o envíos en curso) y no puede darse de baja"
+              has_active_shipments: "el vehículo tiene envíos en curso y no puede darse de baja"

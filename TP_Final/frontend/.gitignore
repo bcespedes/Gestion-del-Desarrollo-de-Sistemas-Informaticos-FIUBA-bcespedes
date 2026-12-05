@@ -1,0 +1,73 @@
+# Vite
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+.npm/
+.yarn/cache/
+.yarn/install-state.gz
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Tooling caches
+.eslintcache
+.stylelintcache
+.cache/
+.parcel-cache/
+.turbo/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Deno
+deno.lock
+.deno/
+
+# Test outputs
+coverage/
+playwright-report/
+blob-report/
+test-results/
+.playwright/
+
+# Override the root Python `lib/` ignore — shadcn convention uses src/lib/.
+!src/lib/
+
+# Misc
+tmp/
+temp/
+*.pid
+*.seed
+*.pid.lock
+*.tgz

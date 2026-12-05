@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+
+if ! gem list foreman -i --silent; then
+  echo "Installing foreman..."
+  gem install foreman
+fi
+
+# `-p ${PORT:-3000}` tells foreman to assign that port to the first process
+# (`web`). Without it foreman defaults to 5000, which leaks into ENV["PORT"]
+# for the web process. ActiveStorage's signed-redirect URLs read the request
+# port (which Rack derives from SERVER_PORT, ultimately ENV["PORT"]), so the
+# default-5000 base produced AS image URLs like http://localhost:5000/rails/...
+# even though Puma was bound to 3000 via the Procfile flag — resulting in
+# ERR_CONNECTION_REFUSED in the browser. Pinning foreman to the same port the
+# Procfile binds makes the listening port and the URL port agree. PORT is
+# overridable so parallel review sessions (`just review`) can each pick a
+# distinct backend port.
+exec foreman start -f Procfile.dev -p "${PORT:-3000}" "$@"

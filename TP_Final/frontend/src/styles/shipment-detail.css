@@ -1,0 +1,1040 @@
+/* ── Keyframes ────────────────────────────────────────────────── */
+
+@keyframes page-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes timeline-item-enter {
+    from { opacity: 0; transform: translateX(-6px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes action-success {
+    0%, 55% {
+        outline: 2px solid color-mix(in oklab, var(--brand-success) 55%, transparent);
+        outline-offset: -1px;
+    }
+    100% {
+        outline: 2px solid color-mix(in oklab, var(--brand-success) 0%, transparent);
+        outline-offset: -1px;
+    }
+}
+
+/* ── ShipmentDetailPage ─────────────────────────────────────────── */
+
+.shipmentDetailPage {
+    padding-block: var(--space-7);
+}
+
+/* Two-column layout needs more room than the default 1120px container. */
+.shipmentDetailPage .container,
+.shipmentDetailSkeleton .container {
+    width: min(1280px, calc(100% - 2 * var(--space-5)));
+}
+
+/* Role-voice surface tinting — canonical palette (Shipper = sky, Carrier =
+   saffron), matching the role dashboards.
+   IMPORTANT: carrier.css overrides --brand-primary, --brand-secondary and
+   --surface to near-white values scoped to .carrierPage. Any var() referencing
+   those tokens inside the carrier shell resolves to near-white. All
+   carrier-specific color rules below use absolute oklch() values to bypass
+   that cascade. Shipper rules can keep using global tokens because shipper.css
+   does not override them. */
+
+/* oklch anchors for both voices — not inherited from the token chain */
+/* sky     ≈ #46aadc → oklch(67% 0.13 234) */
+/* saffron ≈ #e1be5a → oklch(78% 0.12 80) */
+
+.shipmentDetailPage--carrier {
+    background: oklch(97.5% 0.014 85);
+}
+
+.shipmentDetailPage--shipper {
+    background: color-mix(in oklab, var(--brand-primary) 6%, var(--surface));
+}
+
+.shipmentDetailPage > .container {
+    animation: page-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Back link */
+.shipmentDetailBack {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    margin-block-end: var(--space-6);
+    transition: color 200ms var(--ease-out);
+}
+
+.shipmentDetailBack:hover {
+    color: var(--ink);
+}
+
+/* Resting state: tinted toward the dominant voice so the back link is
+   visually distinct between shipper (sky) and carrier (saffron) even
+   before the user hovers. Hover deepens to the full chip-ink token. */
+/* Absolute oklch — brand tokens are near-white inside .carrierPage */
+.shipmentDetailPage--carrier .shipmentDetailBack {
+    color: color-mix(in oklab, oklch(78% 0.12 80) 42%, var(--ink-2));
+}
+
+.shipmentDetailPage--carrier .shipmentDetailBack:hover {
+    color: var(--chip-ink-warning);
+}
+
+.shipmentDetailPage--shipper .shipmentDetailBack {
+    color: color-mix(in oklab, var(--brand-primary) 38%, var(--ink-2));
+}
+
+.shipmentDetailPage--shipper .shipmentDetailBack:hover {
+    color: var(--chip-ink-primary);
+}
+
+.shipmentDetailBack::before {
+    content: "←";
+    font-size: 1rem;
+    display: inline-block;
+    transition: transform 200ms var(--ease-out);
+}
+
+.shipmentDetailBack:hover::before {
+    transform: translateX(-3px);
+}
+
+.shipmentDetailBack:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ink) 18%, transparent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+
+.shipmentDetailHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-block-end: var(--space-5);
+}
+
+.shipmentDetailTitleGroup {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.shipmentDetailTitle {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    margin: 0 0 var(--space-3);
+}
+
+.shipmentDetailChips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* ── Layout — sticky action rail + scrolling main column ───────── */
+/* shipment-detail v2 / ADR-015: the rail concentrates all role/state
+   divergence; the main column (map → facts → timeline) is role-agnostic. */
+
+.shipmentDetailLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.shipmentDetailMain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.shipmentDetailRail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+@media (min-width: 980px) {
+    .shipmentDetailLayout {
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: var(--space-6);
+    }
+
+    /* Rail is first in DOM (primary action first in tab order) but renders on
+       the right; sticky keeps "situation + action" in view while the main
+       column scrolls. Top offset clears the sticky .topbar. */
+    .shipmentDetailRail {
+        order: 2;
+        position: sticky;
+        top: calc(72px + var(--space-4));
+        max-height: calc(100vh - 72px - var(--space-6));
+        overflow-y: auto;
+    }
+
+    .shipmentDetailMain {
+        order: 1;
+    }
+}
+
+/* ── Rail cards ───────────────────────────────────────────────── */
+
+.shipmentDetailRailCard {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-2);
+    padding: var(--space-5);
+}
+
+.shipmentDetailPage--carrier .shipmentDetailRailCard {
+    background: oklch(99% 0.008 85);
+    border-color: color-mix(in oklab, oklch(78% 0.12 80) 32%, transparent);
+}
+
+.shipmentDetailPage--shipper .shipmentDetailRailCard {
+    border-color: color-mix(in oklab, var(--brand-primary) 26%, var(--border-2));
+}
+
+/* Single-column dl for the narrow rail */
+.shipmentDetailRailList {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin: 0;
+}
+
+.shipmentDetailRailList dt {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-block-end: var(--space-1);
+}
+
+.shipmentDetailRailList dd {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--ink);
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.shipmentDetailPage--carrier .shipmentDetailRailList dt {
+    color: var(--chip-ink-warning);
+}
+
+.shipmentDetailPage--shipper .shipmentDetailRailList dt {
+    color: var(--chip-ink-primary);
+}
+
+/* ── Primary action card — the state×role matrix made visible ──── */
+
+.primaryActionCard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-2);
+    background: var(--surface);
+}
+
+/* ACTION mode: the viewer holds the next move — strongest role tint */
+.shipmentDetailPage--shipper .primaryActionCard--action {
+    background: color-mix(in oklab, var(--brand-primary) 12%, var(--surface));
+    border-color: color-mix(in oklab, var(--brand-primary) 45%, transparent);
+}
+
+.shipmentDetailPage--carrier .primaryActionCard--action {
+    background: color-mix(in oklab, oklch(78% 0.12 80) 14%, oklch(99% 0.005 85));
+    border-color: color-mix(in oklab, oklch(78% 0.12 80) 50%, transparent);
+}
+
+/* WAITING / STATUS modes: calm, never look like a disabled control */
+.primaryActionCard--waiting,
+.primaryActionCard--status {
+    background: var(--surface);
+    border-style: dashed;
+}
+
+.shipmentDetailPage--carrier .primaryActionCard--waiting,
+.shipmentDetailPage--carrier .primaryActionCard--status {
+    background: oklch(99% 0.008 85);
+    border-color: color-mix(in oklab, oklch(78% 0.12 80) 35%, transparent);
+}
+
+.shipmentDetailPage--shipper .primaryActionCard--waiting,
+.shipmentDetailPage--shipper .primaryActionCard--status {
+    border-color: color-mix(in oklab, var(--brand-primary) 32%, transparent);
+}
+
+.primaryActionCard__eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0 0 var(--space-2);
+}
+
+.shipmentDetailPage--carrier .primaryActionCard__eyebrow {
+    color: var(--chip-ink-warning);
+}
+
+.shipmentDetailPage--shipper .primaryActionCard__eyebrow {
+    color: var(--chip-ink-primary);
+}
+
+.primaryActionCard__headline {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 0 0 var(--space-2);
+}
+
+.primaryActionCard__lead {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+    margin: 0;
+}
+
+.primaryActionCard__amount {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: color-mix(in oklab, var(--brand-secondary) 75%, var(--ink));
+    margin: 0;
+}
+
+.shipmentDetailPage--carrier .primaryActionCard__amount {
+    color: color-mix(in oklab, oklch(78% 0.12 80) 75%, var(--ink));
+}
+
+.primaryActionCard__cta {
+    width: 100%;
+}
+
+/* <ShipmentActions /> flattens inside the card: the card already provides the
+   command-zone surface, so the embedded section drops its own chrome. */
+.primaryActionCard .shipmentActionsSection {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.primaryActionCard .shipmentActionsButtons {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* ── Reputation link (v2 §6) ──────────────────────────────────── */
+
+.shipmentReputationLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-block-start: var(--space-4);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.shipmentDetailPage--shipper .shipmentReputationLink {
+    color: var(--chip-ink-primary);
+}
+
+.shipmentDetailPage--carrier .shipmentReputationLink {
+    color: var(--chip-ink-warning);
+}
+
+.shipmentReputationLink:hover {
+    text-decoration: none;
+}
+
+.shipmentReputationLink:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* ── Detail body — definition list grid ──────────────────────── */
+
+.shipmentDetailBody {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-2);
+    padding: var(--space-6);
+}
+
+/* Role-voiced card surfaces — absolute oklch under .carrierPage. */
+.shipmentDetailPage--carrier .shipmentDetailBody {
+    background: oklch(99% 0.008 85);
+    border-color: color-mix(in oklab, oklch(78% 0.12 80) 45%, transparent);
+}
+
+.shipmentDetailPage--shipper .shipmentDetailBody {
+    border-color: color-mix(in oklab, var(--brand-primary) 35%, var(--border-2));
+}
+
+.shipmentDetailGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-5) var(--space-6);
+    margin: 0;
+}
+
+.shipmentDetailGrid dt {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-block-end: var(--space-1);
+}
+
+/* chip-ink tokens are oklch(36% 0.14 …) — dark enough for WCAG AA on
+   any surface in the two-voice system, and clearly branded at a glance. */
+.shipmentDetailPage--carrier .shipmentDetailGrid dt {
+    color: var(--chip-ink-warning);
+}
+
+.shipmentDetailPage--shipper .shipmentDetailGrid dt {
+    color: var(--chip-ink-primary);
+}
+
+.shipmentDetailGrid dd {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--ink);
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Amount — display font treatment signals the key financial figure */
+.shipmentDetailAmount {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: color-mix(in oklab, var(--brand-secondary) 75%, var(--ink));
+}
+
+.shipmentDetailPage--carrier .shipmentDetailAmount {
+    color: color-mix(in oklab, oklch(78% 0.12 80) 75%, var(--ink));
+}
+
+/* ── Contact card (rail) ──────────────────────────────────────── */
+/* Detail-voice top accent (opposite of dominant): saffron for shipper,
+   sky for carrier — keeps the counterparty card visually "theirs". */
+
+.shipmentDetailContactSection {
+    border-top: 3px solid color-mix(in oklab, var(--brand-secondary) 45%, transparent);
+}
+
+.shipmentDetailPage--carrier .shipmentDetailContactSection {
+    border-top-color: color-mix(in oklab, oklch(67% 0.13 234) 45%, transparent);
+}
+
+.shipmentDetailContactTitle {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    margin: 0 0 var(--space-4);
+}
+
+/* ── Timeline ─────────────────────────────────────────────────── */
+
+.shipmentTimelineSection {
+    min-width: 0;
+}
+
+/* US20 / US30 — read-only review card in the rail once the viewer's review
+   exists. The card itself owns its surface styling (see shipments.css). */
+.shipmentReviewSection {
+    min-width: 0;
+}
+
+.shipmentTimelineTitle {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 var(--space-5);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* Count badge uses the detail voice — same logic as the connector and the
+   contact accent. Absolute oklch under .carrierPage. */
+.shipmentTimelineCount {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-on-sky, var(--ink));
+    background: color-mix(in oklab, var(--brand-secondary) 18%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--brand-secondary) 32%, transparent);
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.6;
+}
+
+.shipmentDetailPage--carrier .shipmentTimelineCount {
+    color: var(--chip-ink-primary);
+    background: color-mix(in oklab, oklch(67% 0.13 234) 14%, oklch(99% 0.005 233));
+    border-color: color-mix(in oklab, oklch(67% 0.13 234) 30%, transparent);
+}
+
+/* Container — uses a 36px dot column so the line and dots align precisely */
+.trackingTimeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+}
+
+/* Vertical connector through dot centres: left = (36px − 2px) / 2 = 17px */
+/* Detail voice: saffron for shipper, sky for carrier — visible against each
+   role's dominant surface. */
+.trackingTimeline::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 28px;     /* just below the centre of the first dot (36px tall × 0.5 + 10px padding) */
+    bottom: 20px;  /* just above the centre of the last dot */
+    width: 2px;
+    background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--brand-secondary) 60%, transparent),
+        color-mix(in oklab, var(--border-2) 40%, transparent)
+    );
+}
+
+/* Absolute oklch — brand tokens are near-white inside .carrierPage */
+.shipmentDetailPage--carrier .trackingTimeline::before {
+    background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, oklch(67% 0.13 234) 55%, transparent),
+        color-mix(in oklab, var(--border-2) 40%, transparent)
+    );
+}
+
+.trackingTimelineItem {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-3) var(--space-3);
+    position: relative;
+    align-items: start;
+    animation: timeline-item-enter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: min(calc(var(--item-index, 0) * 60ms), 360ms);
+}
+
+/* ── Dot: 24px circle with icon ───────────────────────────────── */
+
+.trackingTimelineDot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dot-bg, color-mix(in oklab, var(--accent) 22%, var(--surface)));
+    color: var(--dot-fg, var(--paper));
+    box-shadow: 0 0 0 3px var(--surface);
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    margin-top: 2px;
+    flex-shrink: 0;
+    transition: box-shadow 180ms var(--ease-out);
+}
+
+/* Semantic dot colors by event kind */
+.trackingTimelineItem[data-kind="shipment_accepted"] {
+    --dot-bg: var(--accent);
+}
+.trackingTimelineItem[data-kind="shipment_in_transit"] {
+    --dot-bg: var(--brand-primary);
+}
+.trackingTimelineItem[data-kind="shipment_delivered"] {
+    --dot-bg: var(--brand-success);
+}
+.trackingTimelineItem[data-kind="shipment_cancelled"] {
+    --dot-bg: var(--brand-error);
+}
+.trackingTimelineItem[data-kind="payment_escrowed"] {
+    --dot-bg: var(--brand-success);
+}
+.trackingTimelineItem[data-kind="payment_failed"] {
+    --dot-bg: var(--brand-error);
+}
+
+/* Latest event: larger dot with stronger ring; bold text carries the rest */
+.trackingTimelineItem[data-latest] .trackingTimelineDot {
+    width: 30px;
+    height: 30px;
+    box-shadow:
+        0 0 0 3px var(--surface),
+        0 0 0 6px color-mix(in oklab, var(--dot-bg, var(--accent)) 42%, transparent);
+}
+
+/* ── Content: label + timestamp pill ─────────────────────────── */
+
+.trackingTimelineContent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding-top: 3px; /* align label baseline with dot centre */
+}
+
+.trackingTimelineKind {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.trackingTimelineItem[data-latest] .trackingTimelineKind {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* Timestamp as a subtle pill chip */
+.trackingTimelineTime {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    line-height: 1.5;
+    background: color-mix(in oklab, var(--border-2) 55%, transparent);
+    border-radius: 999px;
+    padding: 1px 8px;
+    width: fit-content;
+}
+
+/* ── Empty state ──────────────────────────────────────────────── */
+
+.trackingTimelineEmpty {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    background: color-mix(in oklab, var(--border-2) 30%, var(--surface));
+    border-radius: var(--radius-md);
+    border: 1px dashed color-mix(in oklab, var(--border-2) 70%, transparent);
+}
+
+.trackingTimelineEmptyDot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid color-mix(in oklab, var(--ink-3) 60%, transparent);
+    background: transparent;
+    margin-top: 3px;
+}
+
+.trackingTimelineEmptyText {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--ink-3);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.trackingTimelineEmptyNote {
+    color: var(--ink-2);
+}
+
+/* ── Action section — embedded command zone (see .primaryActionCard) ── */
+
+.shipmentActionsSection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.shipmentActionsSection[data-success] {
+    animation: action-success 480ms var(--ease-out) forwards;
+}
+
+.shipmentActionsButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.shipmentActionsError {
+    background: color-mix(in oklab, var(--brand-error) 10%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--brand-error) 30%, transparent);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    color: var(--chip-ink-error);
+    font-size: 0.9375rem;
+}
+
+.shipmentActionsError p {
+    margin: 0;
+}
+
+.shipmentActionsSpinner {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-inline-end: var(--space-2);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ── Pay confirmation dialog — restate the money (P1) ─────────── */
+
+.confirmDialogPayAmount {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: color-mix(in oklab, var(--brand-secondary) 80%, var(--ink));
+    margin: var(--space-2) 0 var(--space-3);
+}
+
+/* ── Review modal (v2 §5) ─────────────────────────────────────── */
+/* The base .confirmDialog caps max-width at 420px; the review form needs
+   more room, so override both width and max-width here. */
+.reviewDialog {
+    width: min(560px, calc(100vw - 2 * var(--space-5)));
+    max-width: min(560px, calc(100vw - 2 * var(--space-5)));
+}
+
+.reviewDialogBody {
+    align-items: stretch;
+    text-align: left;
+}
+
+/* The form card already has its own surface; flatten it inside the dialog. */
+.reviewDialogBody .carrierReviewCard {
+    border: none;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+}
+
+/* Give the rating stars a ≥44px touch target inside the modal (mobile a11y) —
+   the shared form renders them smaller for inline contexts. */
+.reviewDialogBody .carrierReviewStar {
+    font-size: 1.85rem;
+    padding: var(--space-2);
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.reviewDialogActions {
+    justify-content: flex-end;
+    margin-block-start: var(--space-3);
+}
+
+/* ── Skeleton ─────────────────────────────────────────────────── */
+
+.shipmentDetailSkeleton {
+    padding-block: var(--space-7);
+}
+
+.shipmentDetailSkeletonBack {
+    height: 1rem;
+    width: 9rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    margin-block-end: var(--space-5);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.shipmentDetailSkeletonTitle {
+    height: 2rem;
+    width: 14rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    margin-block-end: var(--space-4);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.shipmentDetailSkeletonChips {
+    display: flex;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+}
+
+.shipmentDetailSkeletonChip {
+    height: 1.5rem;
+    width: 6rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.shipmentDetailSkeletonLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+@media (min-width: 980px) {
+    .shipmentDetailSkeletonLayout {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+
+    .shipmentDetailSkeletonRail {
+        order: 2;
+    }
+}
+
+.shipmentDetailSkeletonRail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.shipmentDetailSkeletonCard {
+    height: 10rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.shipmentDetailSkeletonBody {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-2);
+    padding: var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-5);
+}
+
+.shipmentDetailSkeletonField {
+    height: 3.25rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+    0%   { opacity: 1; }
+    50%  { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
+/* ── Error / not-found panels ─────────────────────────────────── */
+
+.shipmentDetailErrorPanel,
+.shipmentDetailNotFound {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-9);
+    text-align: center;
+}
+
+.shipmentDetailNotFoundTitle,
+.shipmentDetailErrorTitle {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin: 0;
+}
+
+.shipmentDetailNotFoundLead,
+.shipmentDetailErrorLead {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin: 0;
+    max-width: 44ch;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+    .shipmentDetailTitle        { font-size: 1.5rem; }
+    .shipmentDetailBody         { padding: var(--space-4); }
+    .shipmentDetailGrid         { grid-template-columns: 1fr; }
+    .shipmentDetailSkeletonBody { grid-template-columns: 1fr; }
+    .trackingTimelineItem       { grid-template-columns: 32px 1fr; }
+    .shipmentDetailRailCard,
+    .primaryActionCard          { padding: var(--space-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shipmentDetailPage > .container,
+    .trackingTimelineItem,
+    .shipmentActionsSection[data-success],
+    .shipmentDetailSkeletonBack,
+    .shipmentDetailSkeletonTitle,
+    .shipmentDetailSkeletonChip,
+    .shipmentDetailSkeletonCard,
+    .shipmentDetailSkeletonField { animation: none; }
+    .shipmentActionsSpinner         { animation: none; }
+    .shipmentDetailBack::before     { transition: none; }
+    .trackingTimelineDot            { transition: none; }
+    /* Success outline: skip the fade animation, still show the green outline briefly */
+    .shipmentActionsSection[data-success] { outline: 2px solid color-mix(in oklab, var(--brand-success) 55%, transparent); outline-offset: -1px; }
+}
+
+/* US54 — link from the shipment counterparty (shipper) to its public profile. */
+.shipmentCounterpartyLink {
+    color: var(--brand-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.shipmentCounterpartyLink:hover {
+    text-decoration: none;
+}
+
+/* ── US15 — Liquidación del envío (payout breakdown, rail card) ──────────── */
+
+/* Heading row: title + state chip side by side */
+.shipmentDetailSectionHeading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-block-end: var(--space-4);
+}
+
+.shipmentDetailSectionHeading .shipmentDetailContactTitle {
+    margin: 0;
+}
+
+/* Commission row — negative signal (deduction from gross) */
+.shipmentDetailPayoutCommission {
+    color: var(--chip-ink-error);
+}
+
+/* Net amount row — positive signal (what lands in carrier's account) */
+.shipmentDetailPayoutNet {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--chip-ink-success);
+}
+
+/* ── US51 / REQ-FE-00028 — shipment location map + Google Maps deep-links ─── */
+
+.shipmentMapSection {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.shipmentMapTitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.shipmentMap {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: color-mix(in oklab, var(--paper) 92%, var(--ink));
+}
+
+/* Map canvas height is set inline (default 300px); narrow it on small screens
+   so it never dominates the fold. */
+@media (max-width: 540px) {
+    .shipmentMapCanvas {
+        height: 220px !important;
+    }
+}
+
+/* Neutral fallback for the unavailable / service-unavailable states. */
+.shipmentMapMessage {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    min-height: 132px;
+    padding: var(--space-5);
+    border-style: dashed;
+}
+
+.shipmentMapMessageText {
+    margin: 0;
+    max-width: 46ch;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+}
+
+/* Navigation deep-link buttons. The state-promoted primary nav (carrier) leads;
+   the full-route link follows. Side by side on desktop, stacked on mobile (AC2). */
+.shipmentMapActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+@media (max-width: 540px) {
+    .shipmentMapActions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
